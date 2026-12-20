@@ -80,6 +80,7 @@ textarea{min-height:110px;resize:vertical}
 .result{margin-top:16px;border-radius:12px;padding:14px;background:var(--bg);font-size:14px}
 .result[hidden]{display:none}
 .result pre{white-space:pre-wrap;font-size:13px;max-height:220px;overflow:auto;margin:10px 0 0}
+.claude-box{margin-top:18px;padding:14px;border:1px dashed var(--acc);border-radius:12px}.claude-box p{margin:0 0 4px;font-size:14px}
 .ghost{background:transparent;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600;margin-top:10px}
 </style>
 <style>
@@ -94,7 +95,7 @@ textarea{min-height:110px;resize:vertical}
 <p class="lead">Describe the part, send a photo, or upload a file. We model it, print it on our own Formlabs printers in Berlin, and ship across the EU.</p>
 <ul class="facts">
 <li><b>2–5</b>working days EU-wide</li>
-<li><b>8</b>engineering resins</li>
+<li><b>SLA</b>now, SLS nylon soon</li>
 <li><b>0</b>CAD skills needed</li>
 </ul>
 </div>
@@ -109,6 +110,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="drop" id="c-drop"><strong>Drop a CAD file or click to choose</strong>STL: instant price, size check and 3D preview. STEP, OBJ, 3MF, IGES, SLDPRT: quote by email within 24 hours.</div>
 <input id="c-file" type="file" accept=".stl,.step,.stp,.obj,.3mf,.iges,.igs,.sldprt,.x_t" hidden>
 <p class="small" id="c-other" hidden></p>
+<p class="small">No STL yet? <a href="#" id="c-claude">Design one with Claude</a> or <a href="#" id="c-describe">describe it and we model it</a>.</p>
 <div class="viewer" id="c-viewer" hidden>
 <div id="view3d" aria-label="3D preview of your part"></div>
 <ul class="stats">
@@ -120,11 +122,12 @@ textarea{min-height:110px;resize:vertical}
 </ul>
 </div>
 <div class="row3">
+<div><label for="c-tech">Technology</label><select id="c-tech"></select></div>
 <div><label for="c-mat">Material</label><select id="c-mat"></select></div>
 <div><label for="c-qty">Quantity <span class="hint">up to 1,000+</span></label><input id="c-qty" type="number" min="1" max="100000" value="1"></div>
-<div><label for="c-layer">Layer thickness</label><select id="c-layer"></select></div>
 </div>
-<div class="row">
+<div class="row3">
+<div><label for="c-layer">Layer thickness</label><select id="c-layer"></select></div>
 <div><label for="c-printer">Printer</label><select id="c-printer"></select></div>
 <div><label for="c-speed">Delivery</label><select id="c-speed"><option value="standard">Standard, 5 days</option><option value="express">Express, 2 days</option></select></div>
 </div>
@@ -154,7 +157,12 @@ textarea{min-height:110px;resize:vertical}
 <div><label for="d-qty">Quantity</label><input id="d-qty" name="quantity" type="number" min="1" value="1"></div>
 <div><label for="d-mat">Material</label><select id="d-mat" name="material"></select></div>
 </div>
-<label for="d-email">Email for your model and quote</label>
+<div class="claude-box">
+<p><b>Want to design it yourself?</b> Let Claude turn your description into an STL file, on your own Claude account (free plan works). Then upload it under "Upload STL" for an instant price.</p>
+<button type="button" class="ghost" id="d-claude">Design my STL with Claude ↗</button>
+<p class="small" id="d-claude-note" hidden></p>
+</div>
+<label for="d-email">Or let us do it: email for your model and quote</label>
 <input id="d-email" name="email" type="email" required autocomplete="email" placeholder="you@company.eu">
 <button class="btn" type="submit">Get my model and quote</button>
 <p class="small">We generate the 3D model with AI, check it for printability, and email a preview and price within 24 hours. No payment yet.</p>
@@ -191,9 +199,9 @@ table.mat th{font-size:14px;color:var(--soft);font-weight:600}
 table.mat td:first-child{font-weight:600}
 </style>
 <section id="materials"><div class="wrap">
-<h2>Engineering resins at launch</h2>
-<div class="scroll"><table class="mat"><thead><tr><th>Material</th><th>Good for</th></tr></thead><tbody id="mat-rows"></tbody></table></div>
-<p class="small">More materials (silicone, flame-retardant, flexible, nylon SLS) follow.</p>
+<h2>Materials</h2>
+<div class="scroll"><table class="mat"><thead><tr><th>Material</th><th>Process</th><th>Good for</th></tr></thead><tbody id="mat-rows"></tbody></table></div>
+<p class="small">More resins (silicone, flame-retardant, flexible) and SLS nylon follow.</p>
 </div></section>
 
 <style>
@@ -254,14 +262,23 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const utm = Object.fromEntries(new URLSearchParams(location.search));
 
 $("contact").textContent = SITE.contactEmail;
+const live = m => m.enabled !== false && CFG.technologies[m.tech]?.enabled;
 const mats = Object.entries(CFG.materials);
-const opts = mats.map(([id, m]) => `<option value="${esc(id)}">${esc(m.name)}</option>`).join("");
-["d-mat", "c-mat"].forEach(id => $(id).innerHTML = opts);
-$("mat-rows").innerHTML = mats.map(([, m]) => `<tr><td>${esc(m.name)}</td><td>${esc(m.use)}</td></tr>`).join("");
-$("c-printer").innerHTML = `<option value="auto">Auto (smallest that fits)</option>` +
-  Object.entries(CFG.printers).map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}</option>`).join("");
+$("c-tech").innerHTML = Object.entries(CFG.technologies).map(([id, t]) =>
+  `<option value="${esc(id)}"${t.enabled ? "" : " disabled"}>${esc(t.name)}${t.enabled ? "" : " (" + esc(t.note || "coming soon") + ")"}</option>`).join("");
+function fillMats() {
+  const tech = $("c-tech").value;
+  $("c-mat").innerHTML = mats.filter(([, m]) => m.tech === tech && live(m)).map(([id, m]) => `<option value="${esc(id)}">${esc(m.name)}</option>`).join("");
+  $("c-printer").innerHTML = `<option value="auto">Auto (smallest that fits)</option>` +
+    Object.entries(CFG.printers).filter(([, p]) => p.tech === tech && p.enabled !== false).map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}</option>`).join("");
+}
+fillMats();
+$("d-mat").innerHTML = `<option value="">Not sure, advise me</option>` + mats.filter(([, m]) => live(m)).map(([id, m]) => `<option value="${esc(id)}">${esc(m.name)}</option>`).join("");
+$("mat-rows").innerHTML = mats.filter(([, m]) => live(m)).map(([, m]) => `<tr><td>${esc(m.name)}</td><td>${esc(CFG.technologies[m.tech].name)}</td><td>${esc(m.use)}</td></tr>`).join("") +
+  Object.entries(CFG.technologies).filter(([, t]) => !t.enabled).map(([, t]) => `<tr><td>${esc(t.name)}</td><td colspan="2">${esc(t.note || "coming soon")}</td></tr>`).join("");
 function fillLayers() {
   const m = CFG.materials[$("c-mat").value], cur = $("c-layer").value;
+  if (!m) { $("c-layer").innerHTML = ""; return; }
   $("c-layer").innerHTML = Object.keys(m.layers).map(Number).sort((a, b) => b - a)
     .map(l => `<option value="${l}">${l * 1000} µm${l >= 0.1 ? "" : " (finer, slower)"}</option>`).join("");
   if ([...$("c-layer").options].some(o => o.value === cur)) $("c-layer").value = cur;
@@ -359,7 +376,41 @@ function quote() {
   if (debug) { $("c-debug").hidden = false; $("c-debug").textContent = JSON.stringify({ derived: q.derived, steps: q.steps, costPerPart: q.costPerPart, costPerPartTotal: q.costPerPartTotal, pricePerPart: q.pricePerPart }, null, 2); }
 }
 $("c-mat").addEventListener("input", () => { fillLayers(); quote(); });
+$("c-tech").addEventListener("input", () => { fillMats(); fillLayers(); quote(); });
 ["c-layer", "c-qty", "c-speed", "c-printer"].forEach(id => $(id).addEventListener("input", quote));
+
+// Design with Claude (runs on the visitor's own Claude account)
+function claudePrompt() {
+  const d = $("d-text").value.trim(), dims = $("d-dims").value.trim(), mat = CFG.materials[$("d-mat").value]?.name || "";
+  return [
+    "You are a mechanical design assistant. Design a 3D-printable part and give me an STL file.",
+    "",
+    "Part: " + (d || "[describe the part: what it does, what it attaches to, loads]"),
+    "Approximate size: " + (dims || "[e.g. 60 x 40 x 25 mm]"),
+    mat ? "Material: " + mat + " resin (SLA, Formlabs)" : "Process: SLA resin printing (Formlabs)",
+    "",
+    "Rules:",
+    "1. First ask me up to 3 short questions if anything essential is unclear (key dimensions, hole sizes, fit).",
+    "2. Model in millimetres, as a closed, watertight solid. Minimum wall 1.5 mm, minimum hole 1 mm, add 0.2 mm clearance on fits.",
+    "3. It must fit in 200 x 125 x 210 mm (or 353 x 196 x 350 mm if it really has to be bigger).",
+    "4. Build it in code (e.g. Python with trimesh or CadQuery) and give me the .stl file to download. If you cannot create files, give me OpenSCAD code instead.",
+    "5. Finish with a short summary: overall size, volume in ml, and any assumptions.",
+    "",
+    "When done, I will upload the STL at jorgmegens.com/partsmaxxing for an instant price."
+  ].join("\n");
+}
+async function openClaude(noteEl) {
+  const p = claudePrompt();
+  let copied = false;
+  try { await navigator.clipboard.writeText(p); copied = true; } catch (e) {}
+  const a = document.createElement("a");
+  a.href = "https://claude.ai/new?q=" + encodeURIComponent(p); a.target = "_blank"; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  if (noteEl) { noteEl.hidden = false; noteEl.textContent = copied ? "Claude opened in a new tab. The design brief is also copied: paste it if the chat is empty." : "Claude opened in a new tab with your design brief."; }
+}
+$("d-claude").addEventListener("click", () => openClaude($("d-claude-note")));
+$("c-claude").addEventListener("click", e => { e.preventDefault(); show("describe"); $("d-text").focus(); $("d-claude").scrollIntoView({ block: "center" }); });
+$("c-describe").addEventListener("click", e => { e.preventDefault(); show("describe"); $("d-text").focus(); });
 
 // Submit
 function alertBox(form, html, data) {

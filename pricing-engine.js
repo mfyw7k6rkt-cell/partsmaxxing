@@ -38,7 +38,7 @@ window.PM_ENGINE = (() => {
 
   // Smallest printer of the material's technology that fits the part
   function pickPrinter(size, tech, cfg) {
-    const list = Object.entries(cfg.printers).filter(([, p]) => p.tech === tech && fits(size, p.build));
+    const list = Object.entries(cfg.printers).filter(([, p]) => p.tech === tech && p.enabled !== false && fits(size, p.build));
     list.sort((a, b) => a[1].build.reduce((x, y) => x * y) - b[1].build.reduce((x, y) => x * y));
     return list[0] ? list[0][0] : null;
   }
@@ -48,6 +48,7 @@ window.PM_ENGINE = (() => {
   // opts: { material, layer, qty, speed, printer ("auto" or id) }
   function quote(geom, opts, cfg) {
     const mat = cfg.materials[opts.material];
+    if (!mat) return { ok: false, reason: "Unknown material" };
     const layer = +opts.layer || +Object.keys(mat.layers)[0];
     const secPerLayer = mat.layers[layer] ?? mat.layers[Object.keys(mat.layers)[0]];
     const qty = Math.max(1, opts.qty | 0);
@@ -55,18 +56,25 @@ window.PM_ENGINE = (() => {
     const printer = printerId && cfg.printers[printerId];
     if (!printer || !fits(geom.size, printer.build)) return { ok: false, reason: "Part does not fit any available printer" };
 
-    // Orientation: shortest side up (placeholder rule)
     const s = sorted(geom.size);
-    const heightMm = s[0] + cfg.orientation.supportHeightMm;
-    const footprint = s[1] * s[2];
+    let heightMm, perBuild;
+    if (mat.tech === "SLS") {
+      // SLS: parts nest in 3D inside the powder bed, no supports.
+      const bboxVol = s[0] * s[1] * s[2];
+      const chamber = printer.build[0] * printer.build[1] * printer.build[2];
+      perBuild = Math.max(1, Math.min(qty, Math.floor(chamber * printer.packing / bboxVol)));
+      const filledHeight = perBuild * bboxVol / (printer.build[0] * printer.build[1] * printer.packing);
+      heightMm = Math.min(printer.build[2], Math.max(s[0], filledHeight) + cfg.orientation.supportHeightMm);
+    } else {
+      // SLA: shortest side up (placeholder rule), parts share the build platform.
+      heightMm = s[0] + cfg.orientation.supportHeightMm;
+      const platform = printer.build[0] * printer.build[1] * printer.packing;
+      perBuild = Math.max(1, Math.min(qty, Math.floor(platform / (s[1] * s[2]))));
+    }
 
-    // Print time
+    // Print time per build
     const layers = Math.ceil(heightMm / layer);
-    const buildSec = printer.startupSec + layers * secPerLayer;
-
-    // Nesting: how many parts share one build
-    const platform = printer.build[0] * printer.build[1] * printer.packing;
-    const perBuild = Math.max(1, Math.min(qty, Math.floor(platform / footprint)));
+    const buildSec = printer.startupSec + layers * secPerLayer + (printer.coolSec || 0);
     const builds = Math.ceil(qty / perBuild);
     const machineHoursPerPart = (buildSec / 3600) * builds / qty;
 
@@ -77,7 +85,7 @@ window.PM_ENGINE = (() => {
 
     // Post-processing labour and consumables
     let labourMin = 0, consumables = 0;
-    const steps = cfg.postProcessing.map(p => {
+    const steps = cfg.postProcessing.filter(p => !p.tech || p.tech === mat.tech).map(p => {
       const min = p.minPerBuild * builds / qty + p.minPerPart + p.minPerCm2 * geom.areaCm2;
       labourMin += min; consumables += p.consumablePerMl * mlPerPart;
       return { step: p.name, minutesPerPart: +min.toFixed(2) };

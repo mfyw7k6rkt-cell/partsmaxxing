@@ -20,8 +20,15 @@ window.PM_CONFIG = {
   // --- Printers (technology, build volume, running cost) ---
   printers: {
     form4:  { name: "Form 4",  tech: "SLA", build: [200, 125, 210], ratePerHour: 2.0, startupSec: 300, packing: 0.6 },
-    form4l: { name: "Form 4L", tech: "SLA", build: [353, 196, 350], ratePerHour: 4.0, startupSec: 420, packing: 0.6 }
-    // fuse1: { name: "Fuse 1+ 30W", tech: "SLS", build: [165, 165, 300], ... }  // later
+    form4l: { name: "Form 4L", tech: "SLA", build: [353, 196, 350], ratePerHour: 4.0, startupSec: 420, packing: 0.6 },
+    // SLS: packing = share of the chamber volume filled with parts (3D nesting); coolSec = cooling before unpacking
+    fuse1:  { name: "Fuse 1+ 30W", tech: "SLS", build: [165, 165, 300], ratePerHour: 6.0, startupSec: 3600, coolSec: 0, packing: 0.10, enabled: false }
+  },
+
+  // --- Technologies shown to customers ---
+  technologies: {
+    SLA: { name: "SLA resin", enabled: true },
+    SLS: { name: "SLS nylon powder", enabled: false, note: "coming soon" } // set true once SLS materials are filled in
   },
 
   // --- Materials ---
@@ -35,7 +42,9 @@ window.PM_CONFIG = {
     clear:     { name: "Clear",       tech: "SLA", use: "See-through parts, fluid flow, light pipes",    pricePerMl: 0.20, supportFactor: 0.15, layers: { 0.1: 8, 0.05: 10 } },
     tough1500: { name: "Tough 1500",  tech: "SLA", use: "Snap fits, flexing parts, jigs",                pricePerMl: 0.25, supportFactor: 0.20, layers: { 0.1: 9 } },
     tough2000: { name: "Tough 2000",  tech: "SLA", use: "Stiff functional parts, fixtures",              pricePerMl: 0.25, supportFactor: 0.20, layers: { 0.1: 9 } },
-    rigid10k:  { name: "Rigid 10K",   tech: "SLA", use: "Very stiff, heat-resistant tooling and moulds", pricePerMl: 0.40, supportFactor: 0.20, layers: { 0.1: 10, 0.05: 13 } }
+    rigid10k:  { name: "Rigid 10K",   tech: "SLA", use: "Very stiff, heat-resistant tooling and moulds", pricePerMl: 0.40, supportFactor: 0.20, layers: { 0.1: 10, 0.05: 13 } },
+    // SLS materials: TBD. For SLS, supportFactor = powder lost to refresh/waste per ml of part.
+    sls_tbd:   { name: "SLS nylon (TBD)", tech: "SLS", use: "Durable end-use parts, no supports, batches", pricePerMl: 0.10, supportFactor: 0.50, layers: { 0.11: 12 }, enabled: false }
   },
 
   // --- Orientation and supports ---
@@ -43,10 +52,13 @@ window.PM_CONFIG = {
 
   // --- Post-processing steps (labour) ---
   // minPerBuild is shared across all parts in one build; minPerPart per part; minPerCm2 scales with surface area.
+  // tech: which technology the step applies to.
   postProcessing: [
-    { id: "wash",    name: "Wash (IPA)",        minPerBuild: 5,  minPerPart: 0.5, minPerCm2: 0,     consumablePerMl: 0.02 },
-    { id: "cure",    name: "UV cure",           minPerBuild: 3,  minPerPart: 0.5, minPerCm2: 0,     consumablePerMl: 0 },
-    { id: "support", name: "Support removal",   minPerBuild: 0,  minPerPart: 2,   minPerCm2: 0.02,  consumablePerMl: 0 },
+    { id: "wash", tech: "SLA",    name: "Wash (IPA)",        minPerBuild: 5,  minPerPart: 0.5, minPerCm2: 0,     consumablePerMl: 0.02 },
+    { id: "cure", tech: "SLA",    name: "UV cure",           minPerBuild: 3,  minPerPart: 0.5, minPerCm2: 0,     consumablePerMl: 0 },
+    { id: "support", tech: "SLA", name: "Support removal",   minPerBuild: 0,  minPerPart: 2,   minPerCm2: 0.02,  consumablePerMl: 0 },
+    { id: "depowder", tech: "SLS", name: "Unpack and depowder (Fuse Sift)", minPerBuild: 20, minPerPart: 0.5, minPerCm2: 0, consumablePerMl: 0 },
+    { id: "blast",    tech: "SLS", name: "Media blasting (Fuse Blast)",      minPerBuild: 10, minPerPart: 0.3, minPerCm2: 0, consumablePerMl: 0 },
     { id: "qc",      name: "Quality check",     minPerBuild: 0,  minPerPart: 1,   minPerCm2: 0,     consumablePerMl: 0 }
   ],
   // Optional finishes the customer can pick later (not shown yet)
