@@ -404,8 +404,7 @@ const AIS = [
   { name: "Claude", url: "https://claude.ai/new", q: "q" },
   { name: "ChatGPT", url: "https://chatgpt.com/", q: "q" },
   { name: "Gemini", url: "https://gemini.google.com/app", q: null },
-  { name: "Le Chat (Mistral)", url: "https://chat.mistral.ai/chat", q: "q" },
-  { name: "Muse (Meta)", url: "https://muse.ai/", q: null }
+  { name: "Le Chat (Mistral)", url: "https://chat.mistral.ai/chat", q: "q" }
 ];
 $("d-ai").innerHTML = AIS.map((a, i) => `<button type="button" class="ghost" data-ai="${i}">${esc(a.name)} ↗</button>`).join("");
 async function openAI(ai, noteEl) {
