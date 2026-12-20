@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>partsmaxxing – custom parts, made in Europe</title>
+<meta name="claude:search" content="Order page for a custom 3D-printed parts service. Visitors describe a part in words, upload a photo, or drop a CAD file; STL files get a 3D preview, size check and instant price, other formats a quote by email. Then they send an order request. Light paper background with orange accents, like a modern manufacturing startup landing page with a built-in quote tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F5F0,#121317);--card:light-dark(#FFFFFF,#1C1E24);--ink:light-dark(#16181D,#F2F0EA);--soft:light-dark(#4A4F5C,#B9BCC6);--line:light-dark(#DDD9CE,#2E3139);--acc:light-dark(#D9480F,#FF7A45);--acc-ink:#FFFFFF;--ok:light-dark(#1F7A4D,#5BD69A);--warn:light-dark(#A33A12,#FF9C73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;line-height:1.05;margin:0}
+a{color:var(--acc)}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:24px;color:var(--ink);text-decoration:none}
+.logo b{color:var(--acc)}
+nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav ul a{color:var(--soft);text-decoration:none;font-weight:600}
+nav ul a:hover{color:var(--ink)}
+</style>
+<nav><div class="wrap">
+<a class="logo" href="#top">parts<b>maxxing</b></a>
+<ul><li><a href="#how">How it works</a></li><li><a href="#materials">Materials</a></li><li><a href="#faq">FAQ</a></li></ul>
+</div></nav>
+
+<style>
+.hero{padding:48px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+.hero h1{font-size:clamp(36px,5vw,52px);margin-bottom:16px}
+.hero p.lead{font-size:18px;color:var(--soft);margin:0 0 24px;max-width:34em}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.facts li{border-top:2px solid var(--ink);padding-top:8px;font-size:14px;color:var(--soft)}
+.facts b{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;color:var(--ink)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:28px}}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 40px -24px rgba(0,0,0,.35)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--bg);border-radius:12px;padding:5px;margin-bottom:20px}
+.tabs button{border:0;background:transparent;border-radius:9px;min-height:44px;font-weight:600;color:var(--soft);cursor:pointer;padding:6px}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.pane[hidden]{display:none}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.hint{font-weight:400;color:var(--soft)}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.row,.row3{grid-template-columns:minmax(0,1fr)}}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;color:var(--soft);transition:border-color .2s}
+.drop.over,.drop:hover{border-color:var(--acc)}
+.drop strong{color:var(--ink);display:block;margin-bottom:4px}
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:560px){.viewer{grid-template-columns:minmax(0,1fr)}}
+#view3d{aspect-ratio:1;background:var(--bg);border-radius:14px;overflow:hidden}
+#view3d canvas{width:100%!important;height:100%!important;display:block}
+.stats{list-style:none;margin:0;padding:0;font-size:14px}
+.stats li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.stats span:last-child{font-weight:600;text-align:right}
+.fit-ok{color:var(--ok)}.fit-no{color:var(--warn)}
+.price{margin-top:18px;background:var(--bg);border-radius:14px;padding:16px}
+.price .total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:2px solid var(--ink);margin-top:8px;padding-top:10px}
+.price .total b{font-family:'Space Grotesk',Arial,sans-serif;font-size:32px}
+.price table{width:100%;border-collapse:collapse;font-size:14px}
+.price td{padding:4px 0}.price td:last-child{text-align:right}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border:0;border-radius:12px;background:var(--acc);color:var(--acc-ink);font-weight:700;cursor:pointer;width:100%;margin-top:18px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.small{font-size:13px;color:var(--soft);margin:8px 0 0}
+.result{margin-top:16px;border-radius:12px;padding:14px;background:var(--bg);font-size:14px}
+.result[hidden]{display:none}
+.result pre{white-space:pre-wrap;font-size:13px;max-height:220px;overflow:auto;margin:10px 0 0}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600;margin-top:10px}
+</style>
+<header class="hero" id="top"><div class="wrap">
+<div>
+<h1>Custom parts from €39, delivered in 2–5 days. No CAD needed.</h1>
+<p class="lead">Describe the part, send a photo, or upload a file. We model it, print it on our own Formlabs printers in Berlin, and ship across the EU.</p>
+<ul class="facts">
+<li><b>2–5</b>working days EU-wide</li>
+<li><b>8</b>engineering resins</li>
+<li><b>0</b>CAD skills needed</li>
+</ul>
+</div>
+
+<div class="tool" aria-label="Get a quote">
+<div class="tabs" role="tablist">
+<button role="tab" id="tab-describe" aria-selected="true" aria-controls="pane-describe">Describe it</button>
+<button role="tab" id="tab-photo" aria-selected="false" aria-controls="pane-photo">Photo</button>
+<button role="tab" id="tab-cad" aria-selected="false" aria-controls="pane-cad">Upload CAD</button>
+</div>
+
+<form id="f-describe" class="pane" data-pane="describe" role="tabpanel" aria-labelledby="tab-describe">
+<label for="d-text">What do you need? <span class="hint">Function, where it goes, rough size</span></label>
+<textarea id="d-text" name="description" required placeholder="A wall bracket that holds a 32 mm round pipe, two screw holes 40 mm apart, has to carry about 2 kg."></textarea>
+<div class="row3">
+<div><label for="d-dims">Approx. size (mm)</label><input id="d-dims" name="dimensions" placeholder="60 × 40 × 25"></div>
+<div><label for="d-qty">Quantity</label><input id="d-qty" name="quantity" type="number" min="1" value="1"></div>
+<div><label for="d-mat">Material</label><select id="d-mat" name="material"></select></div>
+</div>
+<label for="d-email">Email for your model and quote</label>
+<input id="d-email" name="email" type="email" required autocomplete="email" placeholder="you@company.eu">
+<button class="btn" type="submit">Get my model and quote</button>
+<p class="small">We generate the 3D model with AI, check it for printability, and email a preview and price within 24 hours. No payment yet.</p>
+<div class="result" hidden></div>
+</form>
+
+<form id="f-photo" class="pane" data-pane="photo" role="tabpanel" aria-labelledby="tab-photo" hidden>
+<label for="p-file">Photo of the part or the broken original</label>
+<div class="drop" id="p-drop"><strong>Drop a photo or click to choose</strong>JPG or PNG, up to 10 MB</div>
+<input id="p-file" name="photo" type="file" accept="image/*" hidden>
+<p class="small" id="p-name"></p>
+<label for="p-text">Anything we should know? <span class="hint">Size, what it attaches to, load</span></label>
+<textarea id="p-text" name="description" placeholder="Replacement clip for a dishwasher basket, original snapped. About 30 mm long."></textarea>
+<div class="row">
+<div><label for="p-qty">Quantity</label><input id="p-qty" name="quantity" type="number" min="1" value="1"></div>
+<div><label for="p-mat">Material</label><select id="p-mat" name="material"></select></div>
+</div>
+<label for="p-email">Email for your model and quote</label>
+<input id="p-email" name="email" type="email" required autocomplete="email" placeholder="you@company.eu">
+<button class="btn" type="submit">Get my model and quote</button>
+<p class="small">We turn your photo into a 3D model, check it, and email a preview and price within 24 hours. No payment yet.</p>
+<div class="result" hidden></div>
+</form>
+
+<form id="f-cad" class="pane" data-pane="cad" role="tabpanel" aria-labelledby="tab-cad" hidden>
+<div class="drop" id="c-drop"><strong>Drop a CAD file or click to choose</strong>STL: instant price, size check and 3D preview. STEP, OBJ, 3MF, IGES, SLDPRT: quote by email within 24 hours.</div>
+<input id="c-file" type="file" accept=".stl,.step,.stp,.obj,.3mf,.iges,.igs,.sldprt,.x_t" hidden>
+<p class="small" id="c-other" hidden></p>
+<div class="viewer" id="c-viewer" hidden>
+<div id="view3d" aria-label="3D preview of your part"></div>
+<ul class="stats">
+<li><span>File</span><span id="s-name"></span></li>
+<li><span>Size (mm)</span><span id="s-size"></span></li>
+<li><span>Volume</span><span id="s-vol"></span></li>
+<li><span>Printer</span><span id="s-printer"></span></li>
+<li><span>Est. print time</span><span id="s-time"></span></li>
+</ul>
+</div>
+<div class="row3">
+<div><label for="c-mat">Material</label><select id="c-mat"></select></div>
+<div><label for="c-qty">Quantity</label><input id="c-qty" type="number" min="1" value="1"></div>
+<div><label for="c-layer">Layer thickness</label><select id="c-layer"></select></div>
+</div>
+<div class="row">
+<div><label for="c-printer">Printer</label><select id="c-printer"></select></div>
+<div><label for="c-speed">Delivery</label><select id="c-speed"><option value="standard">Standard, 5 days</option><option value="express">Express, 2 days</option></select></div>
+</div>
+<div class="price" id="c-price" hidden>
+<table><tbody id="c-lines"></tbody></table>
+<div class="total"><span>Total excl. VAT</span><b id="c-total"></b></div>
+</div>
+<pre class="result" id="c-debug" hidden></pre>
+<label for="c-email">Email</label>
+<input id="c-email" type="email" required autocomplete="email" placeholder="you@company.eu">
+<button class="btn" type="submit" id="c-order" disabled>Request this order</button>
+<p class="small">We confirm printability and send a payment link. You pay only after we confirm.</p>
+<div class="result" hidden></div>
+</form>
+<p class="small"><b>Secure and confidential:</b> your files and ideas are never shared. Sample prices for this preview; final prices come from the partsmaxxing cost calculator.</p>
+</div>
+</div></header>
+
+<style>
+section{padding:64px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(30px,4vw,44px);margin-bottom:28px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.steps .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-weight:700;margin-bottom:12px}
+.steps h3{font-size:20px;margin-bottom:6px}.steps p{margin:0;color:var(--soft);font-size:15px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="how"><div class="wrap">
+<h2>From idea to part in four steps</h2>
+<ol class="steps">
+<li><span class="n">1</span><h3>Tell us</h3><p>Describe the part, send a photo, or upload a CAD file.</p></li>
+<li><span class="n">2</span><h3>We model it</h3><p>AI generates the 3D model. An engineer checks fit, strength and printability.</p></li>
+<li><span class="n">3</span><h3>You approve</h3><p>You get a preview and a fixed price. Pay only when you are happy.</p></li>
+<li><span class="n">4</span><h3>We print and ship</h3><p>Printed on our own Formlabs fleet, finished, checked, shipped EU-wide.</p></li>
+</ol>
+</div></section>
+
+<style>
+table.mat{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}
+table.mat th,table.mat td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+table.mat th{font-size:14px;color:var(--soft);font-weight:600}
+table.mat td:first-child{font-weight:600}
+</style>
+<section id="materials"><div class="wrap">
+<h2>Engineering resins at launch</h2>
+<div class="scroll"><table class="mat"><thead><tr><th>Material</th><th>Good for</th></tr></thead><tbody id="mat-rows"></tbody></table></div>
+<p class="small">More materials (silicone, flame-retardant, flexible, nylon SLS) follow.</p>
+</div></section>
+
+<style>
+.why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.why h3{font-size:20px;margin-bottom:6px}.why p{margin:0;color:var(--soft)}
+@media(max-width:900px){.why{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.why{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section><div class="wrap">
+<h2>Made in Europe, by one accountable team</h2>
+<div class="why">
+<div><h3>Own fleet</h3><p>No anonymous subcontractors. We print every part ourselves.</p></div>
+<div><h3>Engineering check</h3><p>Material advice and a printability check included in every quote.</p></div>
+<div><h3>Your design stays yours</h3><p>Files are handled confidentially and never shared.</p></div>
+<div><h3>Fast across the EU</h3><p>2–5 working days, express in 2.</p></div>
+</div>
+</div></section>
+
+<style>
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32px}
+details p{color:var(--soft);margin:8px 0 0;max-width:70ch}
+</style>
+<section id="faq"><div class="wrap">
+<h2>Questions</h2>
+<details><summary>I have no CAD file. Can you still make my part?</summary><p>Yes. Describe it or send a photo. We generate the model with AI, check it, and send you a preview before anything is printed.</p></details>
+<details><summary>When do I pay?</summary><p>Only after you approve the preview and price. We send a secure payment link.</p></details>
+<details><summary>How big can a part be?</summary><p>Up to 353 × 196 × 350 mm in one piece on our Form 4L. Larger parts can be split and bonded.</p></details>
+<details><summary>Do you ship outside Germany?</summary><p>Yes, across the EU.</p></details>
+</div></section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--soft)}
+</style>
+<footer><div class="wrap">
+<span>© partsmaxxing · Berlin</span>
+<span><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a> · <span id="contact"></span></span>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="pricing-config.js"></script>
+<script src="pricing-engine.js"></script>
+<script>
+{
+// ===== Site settings (pricing lives in pricing-config.js) =====
+const SITE = {
+  formEndpoint: "",              // e.g. https://formspree.io/f/xxxx ; empty = preview mode, nothing sent
+  contactEmail: "hello@partsmaxxing.eu"
+};
+const CFG = window.PM_CONFIG, ENG = window.PM_ENGINE;
+const debug = new URLSearchParams(location.search).has("debug");
+
+const $ = id => document.getElementById(id);
+const eur = n => new Intl.NumberFormat("de-DE", { style: "currency", currency: CFG.currency }).format(n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const utm = Object.fromEntries(new URLSearchParams(location.search));
+
+$("contact").textContent = SITE.contactEmail;
+const mats = Object.entries(CFG.materials);
+const opts = mats.map(([id, m]) => `<option value="${esc(id)}">${esc(m.name)}</option>`).join("");
+["d-mat", "p-mat", "c-mat"].forEach(id => $(id).innerHTML = opts);
+$("mat-rows").innerHTML = mats.map(([, m]) => `<tr><td>${esc(m.name)}</td><td>${esc(m.use)}</td></tr>`).join("");
+$("c-printer").innerHTML = `<option value="auto">Auto (smallest that fits)</option>` +
+  Object.entries(CFG.printers).map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}</option>`).join("");
+function fillLayers() {
+  const m = CFG.materials[$("c-mat").value], cur = $("c-layer").value;
+  $("c-layer").innerHTML = Object.keys(m.layers).map(Number).sort((a, b) => b - a)
+    .map(l => `<option value="${l}">${l * 1000} µm${l >= 0.1 ? "" : " (finer, slower)"}</option>`).join("");
+  if ([...$("c-layer").options].some(o => o.value === cur)) $("c-layer").value = cur;
+}
+fillLayers();
+
+// Tabs
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function show(name) {
+  tabs.forEach(t => t.setAttribute("aria-selected", t.id === "tab-" + name));
+  document.querySelectorAll(".pane").forEach(p => p.hidden = p.dataset.pane !== name);
+}
+tabs.forEach(t => t.addEventListener("click", () => show(t.id.slice(4))));
+
+// Drop zones
+function dropZone(zone, input, onFile) {
+  zone.addEventListener("click", () => input.click());
+  zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("over"); });
+  zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+  zone.addEventListener("drop", e => { e.preventDefault(); zone.classList.remove("over"); if (e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]); });
+  input.addEventListener("change", () => input.files[0] && onFile(input.files[0]));
+}
+let photoFile = null, stlFile = null, otherFile = null, part = null, lastQuote = null;
+dropZone($("p-drop"), $("p-file"), f => { photoFile = f; $("p-name").textContent = "Selected: " + f.name; });
+
+// 3D preview
+let renderer, scene, camera, mesh, raf;
+function preview(p) {
+  const box = $("view3d");
+  if (!window.THREE) { box.textContent = "Preview unavailable"; return; }
+  if (!renderer) {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(35, 1, 0.1, 10000);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 1.0));
+    const d = new THREE.DirectionalLight(0xffffff, 0.6); d.position.set(1, 2, 3); scene.add(d);
+    box.appendChild(renderer.domElement);
+  }
+  if (mesh) scene.remove(mesh);
+  const pos = new Float32Array(p.tris.length * 9);
+  p.tris.forEach((t, i) => pos.set(t, i * 9));
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.computeVertexNormals(); g.center();
+  mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd9480f, roughness: 0.55, metalness: 0.05 }));
+  mesh.rotation.x = -Math.PI / 2; scene.add(mesh);
+  const r = Math.max(...p.size); camera.position.set(r * 1.4, r * 1.1, r * 1.6); camera.lookAt(0, 0, 0);
+  const sz = () => { const w = box.clientWidth; renderer.setSize(w, w, false); };
+  sz(); new ResizeObserver(sz).observe(box);
+  cancelAnimationFrame(raf);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const loop = () => { if (!still) mesh.rotation.z += 0.006; renderer.render(scene, camera); raf = requestAnimationFrame(loop); };
+  loop();
+}
+
+function resetCad() {
+  part = null; lastQuote = null; $("c-viewer").hidden = true; $("c-price").hidden = true; $("c-debug").hidden = true;
+  $("c-order").disabled = true; $("c-order").textContent = "Request this order";
+}
+dropZone($("c-drop"), $("c-file"), async f => {
+  if (!/\.stl$/i.test(f.name)) {
+    resetCad(); stlFile = null; otherFile = f;
+    $("c-other").hidden = false;
+    $("c-other").textContent = `Selected: ${f.name}. Instant pricing works for STL; for this format we check the file and email a quote within 24 hours.`;
+    $("c-order").disabled = false; $("c-order").textContent = "Request a quote";
+    return;
+  }
+  otherFile = null; $("c-other").hidden = true;
+  try {
+    part = ENG.parseSTL(await f.arrayBuffer()); stlFile = f;
+    $("c-viewer").hidden = false;
+    $("s-name").textContent = f.name;
+    $("s-size").textContent = part.size.map(v => v.toFixed(1)).join(" × ");
+    $("s-vol").textContent = part.volumeMl.toFixed(1) + " ml";
+    preview(part); quote();
+  } catch (e) { resetCad(); alertBox($("f-cad"), "That file could not be read as STL. Please export it again as STL in millimetres."); }
+});
+
+// Pricing via engine
+function quote() {
+  if (!part) return;
+  const q = ENG.quote(part, { material: $("c-mat").value, layer: $("c-layer").value, qty: $("c-qty").value, speed: $("c-speed").value, printer: $("c-printer").value }, CFG);
+  lastQuote = q;
+  if (!q.ok) {
+    $("s-time").textContent = "–"; $("s-printer").textContent = q.reason; $("s-printer").className = "fit-no";
+    $("c-price").hidden = true; $("c-order").disabled = true; $("c-debug").hidden = true; return;
+  }
+  $("s-printer").textContent = q.inputs.printer; $("s-printer").className = "fit-ok";
+  $("s-time").textContent = q.derived.printTimeH.toFixed(1) + " h per build";
+  $("c-lines").innerHTML = q.lines.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${eur(v)}</td></tr>`).join("");
+  $("c-total").textContent = eur(q.total);
+  $("c-price").hidden = false; $("c-order").disabled = false;
+  if (debug) { $("c-debug").hidden = false; $("c-debug").textContent = JSON.stringify({ derived: q.derived, steps: q.steps, costPerPart: q.costPerPart, costPerPartTotal: q.costPerPartTotal, pricePerPart: q.pricePerPart }, null, 2); }
+}
+$("c-mat").addEventListener("input", () => { fillLayers(); quote(); });
+["c-layer", "c-qty", "c-speed", "c-printer"].forEach(id => $(id).addEventListener("input", quote));
+
+// Submit
+function alertBox(form, html, data) {
+  const r = form.querySelector(".result"); r.hidden = false;
+  r.innerHTML = html + (data ? `<pre>${esc(JSON.stringify(data, null, 2))}</pre><button type="button" class="ghost">Copy request</button>` : "");
+  const b = r.querySelector(".ghost");
+  if (b) b.addEventListener("click", () => navigator.clipboard.writeText(JSON.stringify(data, null, 2)).then(() => b.textContent = "Copied", () => b.textContent = "Copy failed"));
+}
+async function send(form, source, fields, file) {
+  const data = { source, ...fields, utm, page: location.href.split("#")[0], at: new Date().toString() };
+  if (!SITE.formEndpoint) {
+    alertBox(form, "<b>Preview mode:</b> this request was not sent. Set <code>formEndpoint</code> in the site settings to receive requests.", data);
+    return;
+  }
+  const fd = new FormData();
+  Object.entries(data).forEach(([k, v]) => fd.append(k, typeof v === "object" ? JSON.stringify(v) : v));
+  if (file) fd.append("file", file);
+  try {
+    const res = await fetch(SITE.formEndpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error(res.status);
+    alertBox(form, `<b>Thanks, request received.</b> We will email ${esc(fields.email)} within 24 hours.`);
+    form.reset(); if (form.id === "f-cad") { resetCad(); otherFile = null; $("c-other").hidden = true; fillLayers(); }
+  } catch (e) {
+    alertBox(form, `Sending failed. Please email us at ${esc(SITE.contactEmail)}.`);
+  }
+}
+const matName = id => CFG.materials[id]?.name || id;
+$("f-describe").addEventListener("submit", e => { e.preventDefault(); send(e.target, "prompt", { description: $("d-text").value, dimensions: $("d-dims").value, quantity: $("d-qty").value, material: matName($("d-mat").value), email: $("d-email").value }); });
+$("f-photo").addEventListener("submit", e => { e.preventDefault(); if (!photoFile) { alertBox(e.target, "Please add a photo first."); return; } send(e.target, "photo", { description: $("p-text").value, quantity: $("p-qty").value, material: matName($("p-mat").value), email: $("p-email").value, photo: photoFile.name }, photoFile); });
+$("f-cad").addEventListener("submit", e => { e.preventDefault();
+  if (otherFile) { send(e.target, "cad-other", { email: $("c-email").value, file: otherFile.name, material: matName($("c-mat").value), quantity: $("c-qty").value, speed: $("c-speed").value }, otherFile); return; }
+  if (!part || !lastQuote?.ok) return;
+  send(e.target, "cad", { email: $("c-email").value, file: stlFile.name, size_mm: part.size.map(v => +v.toFixed(1)), volume_ml: +part.volumeMl.toFixed(2), area_cm2: +part.areaCm2.toFixed(1), quote: lastQuote }, stlFile); });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
