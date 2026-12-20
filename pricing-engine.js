@@ -93,8 +93,14 @@ window.PM_ENGINE = (() => {
     const costPerPart = Object.values(cost).reduce((a, b) => a + b, 0);
     const pricePerPart = costPerPart / (1 - cfg.targetMargin);
 
+    // Volume discount tier
+    const tier = [...(cfg.volumeTiers || [])].sort((a, b) => b[0] - a[0]).find(([q]) => qty >= q);
+    const discount = tier ? tier[1] : 0;
+    const unitPrice = pricePerPart * (1 - discount);
+
     // Order level
-    const partsTotal = pricePerPart * qty;
+    const partsListPrice = pricePerPart * qty;
+    const partsTotal = unitPrice * qty;
     const express = opts.speed === "express" ? partsTotal * cfg.expressSurcharge : 0;
     const topUp = Math.max(0, cfg.minOrder - partsTotal - express);
     const packingCost = cfg.packing.minutesPerOrder / 60 * cfg.labourRatePerHour + cfg.packing.materialPerOrder;
@@ -109,8 +115,11 @@ window.PM_ENGINE = (() => {
       costPerPart: Object.fromEntries(Object.entries(cost).map(([k, v]) => [k, +v.toFixed(2)])),
       costPerPartTotal: +costPerPart.toFixed(2),
       pricePerPart: +pricePerPart.toFixed(2),
+      discount,
+      unitPrice: +unitPrice.toFixed(2),
       lines: [
-        [`${qty} × part in ${mat.name}, ${layer * 1000} µm`, partsTotal],
+        [`${qty} × part in ${mat.name}, ${layer * 1000} µm (${pricePerPart.toFixed(2)} each)`, partsListPrice],
+        ...(discount ? [[`Volume discount −${Math.round(discount * 100)}% (${qty}+ parts)`, partsTotal - partsListPrice]] : []),
         ...(express ? [["Express surcharge", express]] : []),
         ...(topUp ? [["Minimum order top-up", topUp]] : []),
         ["Handling and packing", packingCost / (1 - cfg.targetMargin)],
@@ -120,5 +129,13 @@ window.PM_ENGINE = (() => {
     };
   }
 
-  return { parseSTL, fits, pickPrinter, quote };
+  // Price per part at several quantities (parts only, excl. shipping/packing/minimum order)
+  function ladder(geom, opts, cfg) {
+    return (cfg.ladderQuantities || [1, 10, 100]).map(q => {
+      const r = quote(geom, { ...opts, qty: q }, cfg);
+      return r.ok ? { qty: q, unitPrice: r.unitPrice, discount: r.discount } : { qty: q, unitPrice: null };
+    });
+  }
+
+  return { parseSTL, fits, pickPrinter, quote, ladder };
 })();

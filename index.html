@@ -73,6 +73,7 @@ textarea{min-height:110px;resize:vertical}
 .price .total b{font-family:'Space Grotesk',Arial,sans-serif;font-size:32px}
 .price table{width:100%;border-collapse:collapse;font-size:14px}
 .price td{padding:4px 0}.price td:last-child{text-align:right}
+.ladder{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.ladder td,.ladder th{text-align:center!important;padding:6px 4px;border:1px solid var(--line)}.ladder th{font-weight:600;color:var(--soft)}.ladder .cur{background:var(--acc);color:var(--acc-ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border:0;border-radius:12px;background:var(--acc);color:var(--acc-ink);font-weight:700;cursor:pointer;width:100%;margin-top:18px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .small{font-size:13px;color:var(--soft);margin:8px 0 0}
@@ -120,7 +121,7 @@ textarea{min-height:110px;resize:vertical}
 </div>
 <div class="row3">
 <div><label for="c-mat">Material</label><select id="c-mat"></select></div>
-<div><label for="c-qty">Quantity</label><input id="c-qty" type="number" min="1" value="1"></div>
+<div><label for="c-qty">Quantity <span class="hint">up to 1,000+</span></label><input id="c-qty" type="number" min="1" max="100000" value="1"></div>
 <div><label for="c-layer">Layer thickness</label><select id="c-layer"></select></div>
 </div>
 <div class="row">
@@ -130,6 +131,8 @@ textarea{min-height:110px;resize:vertical}
 <div class="price" id="c-price" hidden>
 <table><tbody id="c-lines"></tbody></table>
 <div class="total"><span>Total excl. VAT</span><b id="c-total"></b></div>
+<p class="small" style="margin-top:14px"><b>Price per part by quantity</b> (excl. shipping)</p>
+<div class="scroll"><table class="ladder"><tbody id="c-ladder"></tbody></table></div>
 </div>
 <pre class="result" id="c-debug" hidden></pre>
 <label for="c-email">Email</label>
@@ -348,6 +351,10 @@ function quote() {
   $("s-time").textContent = q.derived.printTimeH.toFixed(1) + " h per build";
   $("c-lines").innerHTML = q.lines.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${eur(v)}</td></tr>`).join("");
   $("c-total").textContent = eur(q.total);
+  const lad = ENG.ladder(part, { material: $("c-mat").value, layer: $("c-layer").value, speed: "standard", printer: $("c-printer").value }, CFG);
+  const qn = q.inputs.qty, curIdx = lad.reduce((k, r, i) => qn >= r.qty ? i : k, 0);
+  $("c-ladder").innerHTML = `<tr><th>Qty</th>${lad.map((r, i) => `<th class="${i === curIdx ? "cur" : ""}">${r.qty}+</th>`).join("")}</tr>` +
+    `<tr><th>€/part</th>${lad.map((r, i) => `<td class="${i === curIdx ? "cur" : ""}">${r.unitPrice == null ? "–" : eur(r.unitPrice)}</td>`).join("")}</tr>`;
   $("c-price").hidden = false; $("c-order").disabled = false;
   if (debug) { $("c-debug").hidden = false; $("c-debug").textContent = JSON.stringify({ derived: q.derived, steps: q.steps, costPerPart: q.costPerPart, costPerPartTotal: q.costPerPartTotal, pricePerPart: q.pricePerPart }, null, 2); }
 }

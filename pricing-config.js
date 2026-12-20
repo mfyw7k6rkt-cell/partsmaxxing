@@ -10,6 +10,10 @@ window.PM_CONFIG = {
   labourRatePerHour: 35,       // € per hour of hands-on work
   minOrder: 39,                // € minimum order value (excl. shipping)
   expressSurcharge: 0.4,       // +40 % on parts for express
+  // Volume discounts for low-medium production runs, on top of the automatic saving from
+  // sharing builds (nesting). [minimum quantity, discount on parts]. Highest matching tier applies.
+  volumeTiers: [[10, 0.05], [50, 0.10], [100, 0.15], [250, 0.20], [500, 0.25], [1000, 0.30]],
+  ladderQuantities: [1, 10, 50, 100, 500, 1000], // shown to customers as price-per-part table
   shipping: { standard: 9.9, express: 19.9 }, // € EU flat
   packing: { minutesPerOrder: 10, materialPerOrder: 1.5 }, // labour + box/filler
 
