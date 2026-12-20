@@ -80,7 +80,7 @@ textarea{min-height:110px;resize:vertical}
 .result{margin-top:16px;border-radius:12px;padding:14px;background:var(--bg);font-size:14px}
 .result[hidden]{display:none}
 .result pre{white-space:pre-wrap;font-size:13px;max-height:220px;overflow:auto;margin:10px 0 0}
-.claude-box{margin-top:18px;padding:14px;border:1px dashed var(--acc);border-radius:12px}.claude-box p{margin:0 0 4px;font-size:14px}
+.claude-box{margin-top:18px;padding:14px;border:1px dashed var(--acc);border-radius:12px}.claude-box p{margin:0 0 4px;font-size:14px}.ai-row{display:flex;flex-wrap:wrap;gap:8px}.ai-row .ghost{margin-top:6px}
 .ghost{background:transparent;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600;margin-top:10px}
 </style>
 <style>
@@ -110,7 +110,7 @@ textarea{min-height:110px;resize:vertical}
 <div class="drop" id="c-drop"><strong>Drop a CAD file or click to choose</strong>STL: instant price, size check and 3D preview. STEP, OBJ, 3MF, IGES, SLDPRT: quote by email within 24 hours.</div>
 <input id="c-file" type="file" accept=".stl,.step,.stp,.obj,.3mf,.iges,.igs,.sldprt,.x_t" hidden>
 <p class="small" id="c-other" hidden></p>
-<p class="small">No STL yet? <a href="#" id="c-claude">Design one with Claude</a> or <a href="#" id="c-describe">describe it and we model it</a>.</p>
+<p class="small">No STL yet? <a href="#" id="c-claude">Design one with your AI assistant</a> or <a href="#" id="c-describe">describe it and we model it</a>.</p>
 <div class="viewer" id="c-viewer" hidden>
 <div id="view3d" aria-label="3D preview of your part"></div>
 <ul class="stats">
@@ -158,8 +158,8 @@ textarea{min-height:110px;resize:vertical}
 <div><label for="d-mat">Material</label><select id="d-mat" name="material"></select></div>
 </div>
 <div class="claude-box">
-<p><b>Want to design it yourself?</b> Let Claude turn your description into an STL file, on your own Claude account (free plan works). Then upload it under "Upload STL" for an instant price.</p>
-<button type="button" class="ghost" id="d-claude">Design my STL with Claude ↗</button>
+<p><b>Want to design it yourself?</b> Let your own AI assistant turn your description into an STL file, on your own account (free plans work). Then upload it under "Upload STL" for an instant price.</p>
+<div class="ai-row" id="d-ai"></div>
 <p class="small" id="d-claude-note" hidden></p>
 </div>
 <label for="d-email">Or let us do it: email for your model and quote</label>
@@ -399,17 +399,27 @@ function claudePrompt() {
     "When done, I will upload the STL at jorgmegens.com/partsmaxxing for an instant price."
   ].join("\n");
 }
-async function openClaude(noteEl) {
+// AI assistants: q = URL parameter that pre-fills the chat (null = open the site, brief is on the clipboard)
+const AIS = [
+  { name: "Claude", url: "https://claude.ai/new", q: "q" },
+  { name: "ChatGPT", url: "https://chatgpt.com/", q: "q" },
+  { name: "Gemini", url: "https://gemini.google.com/app", q: null },
+  { name: "Le Chat (Mistral)", url: "https://chat.mistral.ai/chat", q: "q" },
+  { name: "Muse (Meta)", url: "https://muse.ai/", q: null }
+];
+$("d-ai").innerHTML = AIS.map((a, i) => `<button type="button" class="ghost" data-ai="${i}">${esc(a.name)} ↗</button>`).join("");
+async function openAI(ai, noteEl) {
   const p = claudePrompt();
   let copied = false;
   try { await navigator.clipboard.writeText(p); copied = true; } catch (e) {}
   const a = document.createElement("a");
-  a.href = "https://claude.ai/new?q=" + encodeURIComponent(p); a.target = "_blank"; a.rel = "noopener";
+  a.href = ai.q ? ai.url + "?" + ai.q + "=" + encodeURIComponent(p) : ai.url; a.target = "_blank"; a.rel = "noopener";
   document.body.appendChild(a); a.click(); a.remove();
-  if (noteEl) { noteEl.hidden = false; noteEl.textContent = copied ? "Claude opened in a new tab. The design brief is also copied: paste it if the chat is empty." : "Claude opened in a new tab with your design brief."; }
+  noteEl.hidden = false;
+  noteEl.textContent = `${ai.name} opened in a new tab. ` + (copied ? (ai.q ? "The design brief is also copied: paste it if the chat is empty." : "Paste the design brief (it is copied) into the chat.") : (ai.q ? "Your design brief is filled in." : "Copy the brief from this page into the chat."));
 }
-$("d-claude").addEventListener("click", () => openClaude($("d-claude-note")));
-$("c-claude").addEventListener("click", e => { e.preventDefault(); show("describe"); $("d-text").focus(); $("d-claude").scrollIntoView({ block: "center" }); });
+$("d-ai").addEventListener("click", e => { const b = e.target.closest("[data-ai]"); if (b) openAI(AIS[+b.dataset.ai], $("d-claude-note")); });
+$("c-claude").addEventListener("click", e => { e.preventDefault(); show("describe"); $("d-text").focus(); $("d-ai").scrollIntoView({ block: "center" }); });
 $("c-describe").addEventListener("click", e => { e.preventDefault(); show("describe"); $("d-text").focus(); });
 
 // Submit
