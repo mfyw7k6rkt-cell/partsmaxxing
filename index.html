@@ -46,7 +46,7 @@ nav ul a:hover{color:var(--ink)}
 .facts b{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;color:var(--ink)}
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:28px}}
 .tool{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 40px -24px rgba(0,0,0,.35)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--bg);border-radius:12px;padding:5px;margin-bottom:20px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--bg);border-radius:12px;padding:5px;margin-bottom:20px}
 .tabs button{border:0;background:transparent;border-radius:9px;min-height:44px;font-weight:600;color:var(--soft);cursor:pointer;padding:6px}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .pane[hidden]{display:none}
@@ -81,6 +81,12 @@ textarea{min-height:110px;resize:vertical}
 .result pre{white-space:pre-wrap;font-size:13px;max-height:220px;overflow:auto;margin:10px 0 0}
 .ghost{background:transparent;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600;margin-top:10px}
 </style>
+<style>
+.testband{background:var(--acc);color:var(--acc-ink);text-align:center;padding:14px 20px;font-weight:700;font-size:17px}
+.testband span{font-weight:400}
+</style>
+<div class="testband" role="status">Test version: this page is still being tested. <span>No actual orders will be processed.</span></div>
+
 <header class="hero" id="top"><div class="wrap">
 <div>
 <h1>Custom parts from €39, delivered in 2–5 days. No CAD needed.</h1>
@@ -93,46 +99,12 @@ textarea{min-height:110px;resize:vertical}
 </div>
 
 <div class="tool" aria-label="Get a quote">
-<div class="tabs" role="tablist">
-<button role="tab" id="tab-describe" aria-selected="true" aria-controls="pane-describe">Describe it</button>
-<button role="tab" id="tab-photo" aria-selected="false" aria-controls="pane-photo">Photo</button>
-<button role="tab" id="tab-cad" aria-selected="false" aria-controls="pane-cad">Upload CAD</button>
+<div class="tabs two" role="tablist">
+<button role="tab" id="tab-cad" aria-selected="true" aria-controls="pane-cad">Upload STL · instant price</button>
+<button role="tab" id="tab-describe" aria-selected="false" aria-controls="pane-describe">No file? Describe it</button>
 </div>
 
-<form id="f-describe" class="pane" data-pane="describe" role="tabpanel" aria-labelledby="tab-describe">
-<label for="d-text">What do you need? <span class="hint">Function, where it goes, rough size</span></label>
-<textarea id="d-text" name="description" required placeholder="A wall bracket that holds a 32 mm round pipe, two screw holes 40 mm apart, has to carry about 2 kg."></textarea>
-<div class="row3">
-<div><label for="d-dims">Approx. size (mm)</label><input id="d-dims" name="dimensions" placeholder="60 × 40 × 25"></div>
-<div><label for="d-qty">Quantity</label><input id="d-qty" name="quantity" type="number" min="1" value="1"></div>
-<div><label for="d-mat">Material</label><select id="d-mat" name="material"></select></div>
-</div>
-<label for="d-email">Email for your model and quote</label>
-<input id="d-email" name="email" type="email" required autocomplete="email" placeholder="you@company.eu">
-<button class="btn" type="submit">Get my model and quote</button>
-<p class="small">We generate the 3D model with AI, check it for printability, and email a preview and price within 24 hours. No payment yet.</p>
-<div class="result" hidden></div>
-</form>
-
-<form id="f-photo" class="pane" data-pane="photo" role="tabpanel" aria-labelledby="tab-photo" hidden>
-<label for="p-file">Photo of the part or the broken original</label>
-<div class="drop" id="p-drop"><strong>Drop a photo or click to choose</strong>JPG or PNG, up to 10 MB</div>
-<input id="p-file" name="photo" type="file" accept="image/*" hidden>
-<p class="small" id="p-name"></p>
-<label for="p-text">Anything we should know? <span class="hint">Size, what it attaches to, load</span></label>
-<textarea id="p-text" name="description" placeholder="Replacement clip for a dishwasher basket, original snapped. About 30 mm long."></textarea>
-<div class="row">
-<div><label for="p-qty">Quantity</label><input id="p-qty" name="quantity" type="number" min="1" value="1"></div>
-<div><label for="p-mat">Material</label><select id="p-mat" name="material"></select></div>
-</div>
-<label for="p-email">Email for your model and quote</label>
-<input id="p-email" name="email" type="email" required autocomplete="email" placeholder="you@company.eu">
-<button class="btn" type="submit">Get my model and quote</button>
-<p class="small">We turn your photo into a 3D model, check it, and email a preview and price within 24 hours. No payment yet.</p>
-<div class="result" hidden></div>
-</form>
-
-<form id="f-cad" class="pane" data-pane="cad" role="tabpanel" aria-labelledby="tab-cad" hidden>
+<form id="f-cad" class="pane" data-pane="cad" role="tabpanel" aria-labelledby="tab-cad">
 <div class="drop" id="c-drop"><strong>Drop a CAD file or click to choose</strong>STL: instant price, size check and 3D preview. STEP, OBJ, 3MF, IGES, SLDPRT: quote by email within 24 hours.</div>
 <input id="c-file" type="file" accept=".stl,.step,.stp,.obj,.3mf,.iges,.igs,.sldprt,.x_t" hidden>
 <p class="small" id="c-other" hidden></p>
@@ -164,6 +136,25 @@ textarea{min-height:110px;resize:vertical}
 <input id="c-email" type="email" required autocomplete="email" placeholder="you@company.eu">
 <button class="btn" type="submit" id="c-order" disabled>Request this order</button>
 <p class="small">We confirm printability and send a payment link. You pay only after we confirm.</p>
+<div class="result" hidden></div>
+</form>
+
+<form id="f-describe" class="pane" data-pane="describe" role="tabpanel" aria-labelledby="tab-describe" hidden>
+<label for="d-text">What do you need? <span class="hint">Function, where it goes, rough size</span></label>
+<textarea id="d-text" name="description" required placeholder="A wall bracket that holds a 32 mm round pipe, two screw holes 40 mm apart, has to carry about 2 kg."></textarea>
+<label for="p-file">Photo <span class="hint">optional: the part, the broken original, or a sketch</span></label>
+<div class="drop" id="p-drop"><strong>Drop a photo or click to choose</strong>JPG or PNG, up to 10 MB</div>
+<input id="p-file" name="photo" type="file" accept="image/*" hidden>
+<p class="small" id="p-name"></p>
+<div class="row3">
+<div><label for="d-dims">Approx. size (mm)</label><input id="d-dims" name="dimensions" placeholder="60 × 40 × 25"></div>
+<div><label for="d-qty">Quantity</label><input id="d-qty" name="quantity" type="number" min="1" value="1"></div>
+<div><label for="d-mat">Material</label><select id="d-mat" name="material"></select></div>
+</div>
+<label for="d-email">Email for your model and quote</label>
+<input id="d-email" name="email" type="email" required autocomplete="email" placeholder="you@company.eu">
+<button class="btn" type="submit">Get my model and quote</button>
+<p class="small">We generate the 3D model with AI, check it for printability, and email a preview and price within 24 hours. No payment yet.</p>
 <div class="result" hidden></div>
 </form>
 <p class="small"><b>Secure and confidential:</b> your files and ideas are never shared. Sample prices for this preview; final prices come from the partsmaxxing cost calculator.</p>
@@ -262,7 +253,7 @@ const utm = Object.fromEntries(new URLSearchParams(location.search));
 $("contact").textContent = SITE.contactEmail;
 const mats = Object.entries(CFG.materials);
 const opts = mats.map(([id, m]) => `<option value="${esc(id)}">${esc(m.name)}</option>`).join("");
-["d-mat", "p-mat", "c-mat"].forEach(id => $(id).innerHTML = opts);
+["d-mat", "c-mat"].forEach(id => $(id).innerHTML = opts);
 $("mat-rows").innerHTML = mats.map(([, m]) => `<tr><td>${esc(m.name)}</td><td>${esc(m.use)}</td></tr>`).join("");
 $("c-printer").innerHTML = `<option value="auto">Auto (smallest that fits)</option>` +
   Object.entries(CFG.printers).map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}</option>`).join("");
@@ -373,7 +364,7 @@ function alertBox(form, html, data) {
 async function send(form, source, fields, file) {
   const data = { source, ...fields, utm, page: location.href.split("#")[0], at: new Date().toString() };
   if (!SITE.formEndpoint) {
-    alertBox(form, "<b>Preview mode:</b> this request was not sent. Set <code>formEndpoint</code> in the site settings to receive requests.", data);
+    alertBox(form, "<b>Test version:</b> this request was not sent and no order will be processed. Set <code>formEndpoint</code> in the site settings to receive requests.", data);
     return;
   }
   const fd = new FormData();
@@ -383,14 +374,13 @@ async function send(form, source, fields, file) {
     const res = await fetch(SITE.formEndpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } });
     if (!res.ok) throw new Error(res.status);
     alertBox(form, `<b>Thanks, request received.</b> We will email ${esc(fields.email)} within 24 hours.`);
-    form.reset(); if (form.id === "f-cad") { resetCad(); otherFile = null; $("c-other").hidden = true; fillLayers(); }
+    form.reset(); if (form.id === "f-describe") { photoFile = null; $("p-name").textContent = ""; } if (form.id === "f-cad") { resetCad(); otherFile = null; $("c-other").hidden = true; fillLayers(); }
   } catch (e) {
     alertBox(form, `Sending failed. Please email us at ${esc(SITE.contactEmail)}.`);
   }
 }
 const matName = id => CFG.materials[id]?.name || id;
-$("f-describe").addEventListener("submit", e => { e.preventDefault(); send(e.target, "prompt", { description: $("d-text").value, dimensions: $("d-dims").value, quantity: $("d-qty").value, material: matName($("d-mat").value), email: $("d-email").value }); });
-$("f-photo").addEventListener("submit", e => { e.preventDefault(); if (!photoFile) { alertBox(e.target, "Please add a photo first."); return; } send(e.target, "photo", { description: $("p-text").value, quantity: $("p-qty").value, material: matName($("p-mat").value), email: $("p-email").value, photo: photoFile.name }, photoFile); });
+$("f-describe").addEventListener("submit", e => { e.preventDefault(); send(e.target, photoFile ? "prompt+photo" : "prompt", { description: $("d-text").value, dimensions: $("d-dims").value, quantity: $("d-qty").value, material: matName($("d-mat").value), email: $("d-email").value, photo: photoFile ? photoFile.name : "" }, photoFile); });
 $("f-cad").addEventListener("submit", e => { e.preventDefault();
   if (otherFile) { send(e.target, "cad-other", { email: $("c-email").value, file: otherFile.name, material: matName($("c-mat").value), quantity: $("c-qty").value, speed: $("c-speed").value }, otherFile); return; }
   if (!part || !lastQuote?.ok) return;
